@@ -1,9 +1,23 @@
+
 {
   "name": "MealBoard",
   "short_name": "MealBoard",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#080e19",
   "theme_color": "#09111f",
-  "description": "Plan your meals, recipes and shopping lists."
+  "description": "Plan your meals, recipes and shopping lists.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
