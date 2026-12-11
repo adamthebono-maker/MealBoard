@@ -25,9 +25,22 @@
     );
     const {data:{session}} = await db().auth.getSession();
     if (session) { user=session.user; await enterApp(); }
-    db().auth.onAuthStateChange(async (_event, session) => {
-      if (session && !user) { user=session.user; await enterApp(); }
-      if (!session) { user=null; $("appView").classList.add("hidden"); $("authView").classList.remove("hidden"); }
+    db().auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        showPasswordRecovery();
+        return;
+      }
+
+      if (session && !user) {
+        user = session.user;
+        await enterApp();
+      }
+
+      if (!session) {
+        user = null;
+        $("appView").classList.add("hidden");
+        $("authView").classList.remove("hidden");
+      }
     });
   }
 
@@ -38,7 +51,36 @@
     $("password").autocomplete = authMode === "login" ? "current-password" : "new-password";
     $("authMessage").textContent = "";
   });
+// MEALBOARD PASSWORD RESET BUTTON
+const forgotBtn = document.createElement("button");
+forgotBtn.type = "button";
+forgotBtn.className = "secondary";
+forgotBtn.textContent = "Forgot password?";
+forgotBtn.style.marginTop = "12px";
 
+$("authForm").after(forgotBtn);
+
+forgotBtn.addEventListener("click", async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    $("authMessage").textContent = "Enter your email address first.";
+    return;
+  }
+
+  forgotBtn.disabled = true;
+  $("authMessage").textContent = "Sending password reset email...";
+
+  const { error } = await db().auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  forgotBtn.disabled = false;
+
+  $("authMessage").textContent = error
+    ? error.message
+    : "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.";
+});
   $("authForm").addEventListener("submit", async e => {
     e.preventDefault(); $("authSubmit").disabled=true; $("authMessage").textContent="Connecting…";
     const email=$("email").value.trim(), password=$("password").value;
@@ -1034,5 +1076,114 @@ function renderDashboard() {
       say("Your settings have been reset.");
     });
   }
+  function showPasswordRecovery() {
+  let box = document.getElementById("passwordRecovery");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "passwordRecovery";
+
+    box.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      background:rgba(0,0,0,.65);
+    `;
+
+    box.innerHTML = `
+      <form id="passwordRecoveryForm"
+        style="
+          width:100%;
+          max-width:420px;
+          padding:30px;
+          border-radius:20px;
+          background:white;
+          color:#17251d;
+          box-shadow:0 20px 60px rgba(0,0,0,.25);
+        ">
+
+        <h2>Reset your password</h2>
+        <p>Choose a new password for your MealBoard account.</p>
+
+        <label>New password</label>
+        <input id="newRecoveryPassword"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          style="width:100%;padding:12px;margin:8px 0 16px">
+
+        <label>Confirm password</label>
+        <input id="confirmRecoveryPassword"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          style="width:100%;padding:12px;margin:8px 0 16px">
+
+        <button class="primary" type="submit">
+          Save new password
+        </button>
+
+        <p id="recoveryMessage"></p>
+      </form>
+    `;
+
+    document.body.appendChild(box);
+
+    document.getElementById("passwordRecoveryForm")
+      .addEventListener("submit", async e => {
+        e.preventDefault();
+
+        const password =
+          document.getElementById("newRecoveryPassword").value;
+
+        const confirm =
+          document.getElementById("confirmRecoveryPassword").value;
+
+        const message = document.getElementById("recoveryMessage");
+
+        if (password.length < 8) {
+          message.textContent = "Use at least 8 characters.";
+          return;
+        }
+
+        if (password !== confirm) {
+          message.textContent = "The passwords do not match.";
+          return;
+        }
+
+        const button = e.target.querySelector("button");
+        button.disabled = true;
+        message.textContent = "Updating password...";
+
+        const { error } = await db().auth.updateUser({
+          password
+        });
+
+        button.disabled = false;
+
+        if (error) {
+          message.textContent = error.message;
+          return;
+        }
+
+        message.textContent = "Password updated successfully!";
+
+        setTimeout(async () => {
+          box.remove();
+          await db().auth.signOut();
+          $("authMessage").textContent =
+            "Your password has been changed. You can now log in.";
+        }, 1200);
+      });
+  }
+
+  box.style.display = "flex";
+}
   init();
 })();
