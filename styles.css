@@ -2114,3 +2114,80 @@ body .plan-card:hover {
 body.reduce-motion .dashboard-welcome-icon {
   animation: none;
 }
+
+/* MEALBOARD 2.3 — COSY KITCHEN BACKGROUND */
+
+.app-shell {
+  background:
+    linear-gradient(
+      rgba(28, 39, 27, 0.38),
+      rgba(28, 39, 27, 0.48)
+    ),
+    url("https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=2200&q=85")
+    center center / cover fixed;
+  min-height: 100vh;
+}
+
+.main {
+  background: transparent;
+}
+
+/* Soft glass effect on content cards */
+.main .stat-card,
+.main .recipe-card,
+.main .meal-card,
+.main .panel,
+.main .day-column,
+.main .plan-card,
+.main .settings-group,
+.main .recipe-tray,
+.main .empty {
+  background: rgba(255, 253, 246, 0.91);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 12px 32px rgba(25, 35, 24, 0.13);
+}
+
+/* Warm dashboard welcome */
+.dashboard-welcome {
+  box-shadow: 0 15px 35px rgba(20, 30, 20, 0.2);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+/* Warm settings introduction */
+.settings-intro {
+  background: linear-gradient(
+    120deg,
+    rgba(232, 240, 229, .95),
+    rgba(248, 237, 215, .95)
+  );
+}
+
+/* Keep mobile background attractive */
+@media (max-width: 720px) {
+  .app-shell {
+    background-attachment: scroll;
+    background-position: center;
+  }
+
+  .main .stat-card,
+  .main .recipe-card,
+  .main .panel {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+/* Dark mode glass cards */
+.dark-mode .main .stat-card,
+.dark-mode .main .recipe-card,
+.dark-mode .main .meal-card,
+.dark-mode .main .panel,
+.dark-mode .main .day-column,
+.dark-mode .main .plan-card,
+.dark-mode .main .settings-group,
+.dark-mode .main .recipe-tray {
+  background: rgba(25, 39, 30, .91);
+  border-color: rgba(255,255,255,.12);
+}
