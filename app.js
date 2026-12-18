@@ -99,7 +99,9 @@ forgotBtn.addEventListener("click", async () => {
     $("authView").classList.remove("hidden");
   });
 }
+  if ($("refreshBtn")) {
   $("refreshBtn").addEventListener("click", loadAll);
+}
   // Handle navigation buttons in both the sidebar menu and the Plus promo.
   document.addEventListener("click", e=>{
     const b=e.target.closest("[data-page]");
