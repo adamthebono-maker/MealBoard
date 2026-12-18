@@ -1,0 +1,17 @@
+
+# Private database migration files
+database-upgrade*.sql
+schema-security.sql
+
+# Environment secrets
+.env
+.env.*
+
+# Backups
+MealBoard-Backup/
+*.bak
+*.old
+
+# Operating system files
+.DS_Store
+Thumbs.db
