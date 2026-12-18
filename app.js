@@ -91,7 +91,14 @@ forgotBtn.addEventListener("click", async () => {
     else if (result.data.user) { user=result.data.user; await enterApp(); }
   });
 
-  $("logoutBtn").addEventListener("click", async()=>{ await db().auth.signOut(); user=null; $("appView").classList.add("hidden"); $("authView").classList.remove("hidden"); });
+    if ($("logoutBtn")) {
+  $("logoutBtn").addEventListener("click", async () => {
+    await db().auth.signOut();
+    user = null;
+    $("appView").classList.add("hidden");
+    $("authView").classList.remove("hidden");
+  });
+}
   $("refreshBtn").addEventListener("click", loadAll);
   // Handle navigation buttons in both the sidebar menu and the Plus promo.
   document.addEventListener("click", e=>{
